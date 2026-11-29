@@ -4,8 +4,9 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Menu, X, ChevronDown, User as UserIcon, LogOut, Sparkles, Smartphone, Share, MoreVertical, PlusSquare, ShieldCheck } from "lucide-react";
+import { Menu, X, ChevronDown, User as UserIcon, LogOut, Sparkles, Smartphone, Share, MoreVertical, PlusSquare, ShieldCheck, QrCode } from "lucide-react";
 import NewBadge, { isNoticeReadByUser } from "@/components/NewBadge";
+import { QrCodeModal } from "@/components/QrCodeModal";
 
 export default function Header() {
   const router = useRouter();
@@ -19,6 +20,7 @@ export default function Header() {
   const [welcomeUser, setWelcomeUser] = useState<{ name: string; role: string } | null>(null);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [showShortcutGuide, setShowShortcutGuide] = useState(false);
+  const [showQrModal, setShowQrModal] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
   const [notifications, setNotifications] = useState<{
     hasNew: boolean;
@@ -535,17 +537,28 @@ export default function Header() {
               </Link>
             )}
           <div className="flex flex-col items-start justify-center gap-1">
-            <a
-              href="https://blog.naver.com/jesusbosom"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 hover:text-[#03C75A] transition-colors leading-none"
-            >
-              <span className="w-4 h-4 rounded bg-[#03C75A] text-white text-[10px] font-extrabold flex items-center justify-center leading-none">
-                N
-              </span>
-              <span>블로그</span>
-            </a>
+            <div className="flex items-center gap-2.5">
+              <a
+                href="https://blog.naver.com/jesusbosom"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 hover:text-[#03C75A] transition-colors leading-none"
+              >
+                <span className="w-4 h-4 rounded bg-[#03C75A] text-white text-[10px] font-extrabold flex items-center justify-center leading-none">
+                  N
+                </span>
+                <span>블로그</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => setShowQrModal(true)}
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-stone-600 hover:text-[#F1731C] transition-colors leading-none cursor-pointer"
+                title="홈페이지 바로가기 QR코드"
+              >
+                <QrCode size={12} className="text-[#F1731C]" />
+                <span>QR코드</span>
+              </button>
+            </div>
             <button
               type="button"
               onClick={handleShortcutClick}
@@ -921,6 +934,19 @@ export default function Header() {
                 </span>
                 <span>스마트홈 바로가기</span>
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setShowQrModal(true);
+                }}
+                className="flex items-center gap-2 text-stone-700 hover:text-[#F1731C] font-medium cursor-pointer"
+              >
+                <span className="w-4 h-4 rounded bg-orange-100 text-[#F1731C] flex items-center justify-center">
+                  <QrCode size={11} />
+                </span>
+                <span>홈페이지 QR코드 (공유 · 저장)</span>
+              </button>
             </div>
 
             {/* Auth Links (Mobile) */}
@@ -1140,6 +1166,9 @@ export default function Header() {
           </div>
         </div>
       )}
+
+      {/* 홈페이지 바로가기 QR코드 모달 */}
+      <QrCodeModal isOpen={showQrModal} onClose={() => setShowQrModal(false)} />
     </>
   );
 }
