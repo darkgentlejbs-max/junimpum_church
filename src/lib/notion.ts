@@ -290,10 +290,14 @@ export async function getDalDal() {
           property: '날짜',
           direction: 'descending',
         },
+        {
+          timestamp: 'created_time',
+          direction: 'descending',
+        },
       ],
     });
 
-    return results.map((page: any) => {
+    const mapped = results.map((page: any) => {
       let imageUrl = '';
       const fileProp =
         page.properties['이미지'] ||
@@ -310,15 +314,26 @@ export async function getDalDal() {
         page.properties[titleKey]?.title?.map((t: any) => t.plain_text).join('') ||
         page.properties['이름']?.title?.[0]?.plain_text ||
         '제목 없음';
-      const date = page.properties['날짜']?.date?.start || '날짜 없음';
+      const rawDate = page.properties['날짜']?.date?.start || '';
+      const date = rawDate || (page.created_time ? page.created_time.slice(0, 10) : '날짜 없음');
 
       return {
         id: page.id,
         title,
         date,
         imageUrl,
+        createdTime: page.created_time || '',
       };
     });
+
+    // 날짜가 비어 있는 새 자료도 생성일시 기준으로 최신순 맨 위에 노출되도록 보정
+    mapped.sort((a: any, b: any) => {
+      const dateCmp = (b.date || '').localeCompare(a.date || '');
+      if (dateCmp !== 0) return dateCmp;
+      return (b.createdTime || '').localeCompare(a.createdTime || '');
+    });
+
+    return mapped;
   } catch (error) {
     console.error('Error fetching DalDal from Notion:', error);
     return [];
